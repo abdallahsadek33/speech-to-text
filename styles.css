@@ -1,0 +1,39 @@
+body {
+  background-color: #87CEEB;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  color: #333;
+}
+
+#output {
+  margin-top: 20px;
+  font-size: 20px;
+  color: #333;
+  transition: opacity 0.5s;
+}
+
+.wave {
+  height: 50px;
+  background: linear-gradient(90deg, rgba(0, 102, 204, 1) 0%, rgba(255, 255, 255, 1) 100%);
+  margin: 10px auto;
+  width: 0;
+  border-radius: 5px;
+  transition: width 0.1s, background 0.5s;
+}
+
+.waving {
+  animation: waveAnimation 0.5s infinite alternate;
+}
+
+@keyframes waveAnimation {
+  0% {
+      transform: scaleY(1);
+  }
+  100% {
+      transform: scaleY(1.5);
+  }
+}

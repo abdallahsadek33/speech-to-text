@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech to Text Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <h1>محول الصوت إلى نص</h1>
+    <button id="recordButton">ابدأ التسجيل</button>
+    <div id="output"></div>
+    <div id="waveContainer"></div>
+
+    <script>
+        const recordButton = document.getElementById('recordButton');
+        const outputDiv = document.getElementById('output');
+        const waveContainer = document.getElementById('waveContainer');
+
+        recordButton.onclick = async () => {
+            outputDiv.textContent = "تحدث الآن...";
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const mediaRecorder = new MediaRecorder(stream);
+            const audioChunks = [];
+
+            mediaRecorder.start();
+            const waveDiv = document.createElement('div');
+            waveDiv.className = 'wave waving'; // إضافة الرسوم المتحركة
+            waveContainer.appendChild(waveDiv);
+            
+            const interval = setInterval(() => {
+                waveDiv.style.width = `${Math.random() * 100}%`;
+            }, 100);
+
+            mediaRecorder.ondataavailable = (event) => {
+                audioChunks.push(event.data);
+            };
+
+            mediaRecorder.onstop = async () => {
+                clearInterval(interval);
+                const audioBlob = new Blob(audioChunks);
+                const formData = new FormData();
+                formData.append('audio_data', audioBlob, 'audio.wav');
+
+                const response = await fetch('/convert', {
+                    method: 'POST',
+                    body: formData,
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    outputDiv.textContent = `النص المحول: ${result.text}`;
+                } else {
+                    outputDiv.textContent = result.error;
+                }
+
+                waveContainer.removeChild(waveDiv);
+            };
+
+            recordButton.textContent = "إيقاف التسجيل";
+            recordButton.onclick = () => {
+                mediaRecorder.stop();
+                recordButton.textContent = "ابدأ التسجيل";
+            };
+        };
+    </script>
+</body>
+</html>
